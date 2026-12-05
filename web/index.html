@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puravankara Limited — Agentic Compliance Intelligence Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <!-- Top Corporate Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('dashboard')" role="button" tabindex="0">
+        <div class="brand-crest">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" rx="6" fill="#0B1F3A" stroke="#C8A24E" stroke-width="2"/>
+            <path d="M11 29V11h9.5c4.1 0 6.8 2.2 6.8 5.8 0 3.7-2.7 5.9-6.8 5.9H15.5V29H11zm4.5-10h4.7c1.9 0 3.1-.9 3.1-2.3s-1.2-2.2-3.1-2.2h-4.7V19z" fill="#C8A24E"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">PURAVANKARA</div>
+          <div class="brand-sub">COMPLIANCE INTELLIGENCE &amp; AGENTIC RAG</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="navTabs">
+        <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="upload">Upload &amp; Pipeline</button>
+        <button class="nav-btn" data-tab="tracker">Compliance Tracker</button>
+        <button class="nav-btn" data-tab="qa">Document Q&amp;A</button>
+        <button class="nav-btn" data-tab="architecture">Architecture &amp; Docs</button>
+      </nav>
+
+      <div class="header-actions">
+        <select id="projectSelector" class="project-select" title="Active Puravankara Project">
+          <option value="Puravankara Meridian Heights — Phase II">Meridian Heights — Phase II (Bengaluru)</option>
+          <option value="Purva Orient Grand — Lalbagh">Purva Orient Grand — Lalbagh</option>
+          <option value="Purva Atmosphere — Thanisandra">Purva Atmosphere — Thanisandra</option>
+          <option value="Purva Blubelle — Magadi Road">Purva Blubelle — Magadi Road</option>
+        </select>
+        <button class="btn btn-gold btn-sm" onclick="switchTab('upload')">+ Upload Compliance PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Corporate Hero Strip -->
+  <section class="hero-strip">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">PURAVANKARA LIMITED · REGULATORY &amp; STATUTORY GOVERNANCE</div>
+        <h1 class="hero-title">Agentic Document Intelligence for Automated Compliance Tracking</h1>
+        <p class="hero-desc">
+          Upload building approvals, environmental clearances, fire NOCs, labour records, and construction contracts.
+          Our 6-layer OCR, Gemini LLM &amp; FAISS RAG Service Agent extracts obligations, matches cross-document evidence,
+          monitors validity dates, and classifies compliance status with full page-level traceability.
+        </p>
+      </div>
+      <div class="hero-badges">
+        <div class="hero-stat-pill">
+          <span class="pill-label">AI Engine</span>
+          <span class="pill-val" id="heroModelBadge">Gemini 3.5 Flash</span>
+        </div>
+        <div class="hero-stat-pill">
+          <span class="pill-label">Vector Store</span>
+          <span class="pill-val">FAISS + RAG</span>
+        </div>
+        <div class="hero-stat-pill">
+          <span class="pill-label">Active Project</span>
+          <span class="pill-val" id="heroProjectName">Meridian Heights — Phase II</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- ══ TAB 1: DASHBOARD ══════════════════════════════════════════════════ -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <!-- Empty / Sample Prompt Banner (shown dynamically if needed) -->
+      <div id="sampleBanner" class="callout-banner hidden">
+        <div>
+          <strong>Puravankara Sample Compliance Repository Ready</strong>
+          <p id="sampleBannerText">5 sample compliance PDFs (Building Plan, Environmental Clearance, Fire Safety, Labour Compliance, Construction Contract) can be processed through the 6-layer AI pipeline.</p>
+        </div>
+        <div class="callout-actions">
+          <button class="btn btn-gold" onclick="processSampleDocs(false)">Process Sample Documents</button>
+          <button class="btn btn-outline" onclick="switchTab('upload')">Upload Custom PDF</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card accent-gold">
+          <div class="kpi-label">Uploaded Documents</div>
+          <div class="kpi-value" id="kpiDocs">0</div>
+          <div class="kpi-sub" id="kpiAvgTime">Avg processing: —</div>
+        </div>
+        <div class="kpi-card accent-navy">
+          <div class="kpi-label">Extracted Requirements</div>
+          <div class="kpi-value" id="kpiReqs">0</div>
+          <div class="kpi-sub" id="kpiVerified">0 human-verified</div>
+        </div>
+        <div class="kpi-card accent-green">
+          <div class="kpi-label">Completed</div>
+          <div class="kpi-value" id="kpiCompleted">0</div>
+          <div class="kpi-sub" id="kpiRate">0% compliance rate</div>
+        </div>
+        <div class="kpi-card accent-amber">
+          <div class="kpi-label">Pending</div>
+          <div class="kpi-value" id="kpiPending">0</div>
+          <div class="kpi-sub">Awaiting evidence / verification</div>
+        </div>
+        <div class="kpi-card accent-red">
+          <div class="kpi-label">Missing / Expired</div>
+          <div class="kpi-value" id="kpiIssues">0</div>
+          <div class="kpi-sub" id="kpiIssuesSplit">0 missing · 0 expired</div>
+        </div>
+        <div class="kpi-card accent-blue">
+          <div class="kpi-label">Flagged for Review</div>
+          <div class="kpi-value" id="kpiFlagged">0</div>
+          <div class="kpi-sub">Human verification queue</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head">
+            <h3>Compliance Status Distribution</h3>
+            <span class="tag">Table I Classification</span>
+          </div>
+          <div id="donutChartWrap" class="chart-box center-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Requirements by Category</h3>
+            <span class="tag">Extracted Obligations</span>
+          </div>
+          <div id="categoryChartWrap" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Document Compliance Progress</h3>
+            <span class="tag">Per-File Breakdown</span>
+          </div>
+          <div id="docProgressWrap" class="chart-box"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Deadlines + Recent Docs + Activity -->
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head">
+            <h3>Validity &amp; Renewal Watchlist</h3>
+            <button class="btn btn-link" onclick="switchTab('tracker')">View Full Tracker →</button>
+          </div>
+          <div id="deadlinesList" class="list-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Agent Activity Audit Trail</h3>
+            <span class="tag">Traceable Log</span>
+          </div>
+          <div id="activityList" class="list-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 2: UPLOAD & 6-LAYER PIPELINE ══════════════════════════════════ -->
+    <section id="tab-upload" class="tab-panel">
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head">
+            <h3>Layer 1 · Upload Compliance Documents</h3>
+            <span class="tag">PDF Ingestion + Metadata</span>
+          </div>
+
+          <div id="dropZone" class="drop-zone">
+            <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" multiple hidden />
+            <div class="drop-icon">📄</div>
+            <div class="drop-title">Drag &amp; Drop Compliance PDFs Here</div>
+            <div class="drop-sub">Supports digital &amp; scanned PDFs (Building Approvals, Environmental Clearances, Fire NOCs, Labour Records, Contracts)</div>
+            <button type="button" class="btn btn-navy" onclick="document.getElementById('pdfFileInput').click()">Select PDF Files</button>
+          </div>
+
+          <div id="selectedFilesBar" class="selected-files hidden">
+            <div class="selected-files-head">
+              <strong id="selectedCount">0 files selected</strong>
+              <button class="btn btn-link" onclick="clearSelectedFiles()">Clear</button>
+            </div>
+            <div id="selectedFilesList" class="chip-list"></div>
+            <div class="upload-cta-row">
+              <button id="startUploadBtn" class="btn btn-gold" onclick="uploadAndProcess()">Run 6-Layer Compliance Agent</button>
+            </div>
+          </div>
+
+          <!-- Live 6-Layer Pipeline Monitor -->
+          <div id="pipelineBox" class="pipeline-box">
+            <div class="pipeline-header">
+              <div>
+                <div class="pipeline-title" id="pipelineStatusTitle">Six-Layer Service Agent Architecture (Ready)</div>
+                <div class="pipeline-sub" id="pipelineStatusSub">Upload a PDF or run sample documents to observe live execution across Layers 1–6.</div>
+              </div>
+              <div class="pipeline-pct" id="pipelinePctText">0%</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="pipelineProgressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="layers-grid" id="layersGrid">
+              <div class="layer-step" data-layer="1">
+                <div class="layer-num">L1</div>
+                <div class="layer-name">Document Input</div>
+                <div class="layer-tech">PDF + Metadata</div>
+              </div>
+              <div class="layer-step" data-layer="2">
+                <div class="layer-num">L2</div>
+                <div class="layer-name">Document Intelligence</div>
+                <div class="layer-tech">PyMuPDF + OCR</div>
+              </div>
+              <div class="layer-step" data-layer="3">
+                <div class="layer-num">L3</div>
+                <div class="layer-name">Information Extraction</div>
+                <div class="layer-tech">LLM Structured JSON</div>
+              </div>
+              <div class="layer-step" data-layer="4">
+                <div class="layer-num">L4</div>
+                <div class="layer-name">Knowledge Retrieval</div>
+                <div class="layer-tech">Chunking + FAISS</div>
+              </div>
+              <div class="layer-step" data-layer="5">
+                <div class="layer-num">L5</div>
+                <div class="layer-name">Agentic Validation</div>
+                <div class="layer-tech">Evidence + Dates</div>
+              </div>
+              <div class="layer-step" data-layer="6">
+                <div class="layer-num">L6</div>
+                <div class="layer-name">Presentation</div>
+                <div class="layer-tech">Compliance Tracker</div>
+              </div>
+            </div>
+
+            <div id="jobResultsWrap" class="job-results hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Supported Compliance Scope</h3>
+            <span class="tag">Section IV.A</span>
+          </div>
+          <ul class="scope-list">
+            <li><strong>Building Plan Approvals</strong> — BBMP / Municipal permits, FAR, setbacks, structural safety certificates</li>
+            <li><strong>Environmental Clearances</strong> — SEIAA / MoEF conditions, rainwater harvesting, STP &amp; green belt</li>
+            <li><strong>Fire Safety Certificates</strong> — Karnataka Fire &amp; Emergency Services NOC, hydrants, refuge areas</li>
+            <li><strong>Pollution Control Records</strong> — KSPCB Consent to Establish / Operate, air &amp; noise monitoring</li>
+            <li><strong>Labour Compliance</strong> — BOCW registration, EPFO / ESIC records, site PPE &amp; safety audits</li>
+            <li><strong>Contracts &amp; Agreements</strong> — Liquidated damages, milestone obligations, indemnity, insurance</li>
+            <li><strong>Government Regulations</strong> — RERA filings, NBC 2016 norms, statutory notifications</li>
+          </ul>
+
+          <div class="divider"></div>
+          <div class="sample-panel">
+            <h4>Puravankara Demo Dataset</h4>
+            <p>Process or re-index the 5 synthetic Puravankara Meridian Heights compliance PDFs to populate the tracker immediately.</p>
+            <div id="sampleFilesChips" class="chip-list"></div>
+            <div class="sample-btn-row">
+              <button class="btn btn-navy btn-sm" onclick="processSampleDocs(false)">Process New Samples</button>
+              <button class="btn btn-outline btn-sm" onclick="processSampleDocs(true)">Re-Index All 5 Samples</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 3: COMPLIANCE TRACKER ══════════════════════════════════════════ -->
+    <section id="tab-tracker" class="tab-panel">
+      <div class="card">
+        <div class="tracker-toolbar">
+          <div class="filter-group">
+            <input type="text" id="filterSearch" class="input" placeholder="Search requirement, clause, party, keyword…" oninput="debounceLoadTracker()" />
+            <select id="filterDoc" class="select" onchange="loadTracker()">
+              <option value="all">All Documents</option>
+            </select>
+            <select id="filterStatus" class="select" onchange="loadTracker()">
+              <option value="all">All Statuses</option>
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+              <option value="Missing">Missing</option>
+              <option value="Expired">Expired</option>
+            </select>
+            <select id="filterCategory" class="select" onchange="loadTracker()">
+              <option value="all">All Categories</option>
+            </select>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="filterFlagged" onchange="loadTracker()" />
+              <span>Flagged Only</span>
+            </label>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-outline btn-sm" onclick="rematchAllEvidence()">Cross-Doc Evidence Match</button>
+            <a class="btn btn-outline btn-sm" href="/api/export/csv">Export CSV</a>
+            <a class="btn btn-navy btn-sm" href="/api/export/json">Export JSON</a>
+          </div>
+        </div>
+
+        <div class="tracker-summary-strip" id="trackerSummaryStrip"></div>
+
+        <div class="table-wrap">
+          <table class="tracker-table">
+            <thead>
+              <tr>
+                <th>Code &amp; Requirement</th>
+                <th>Category &amp; Clause</th>
+                <th>Source Doc &amp; Page</th>
+                <th>Issue / Expiry Date</th>
+                <th>Responsible Party</th>
+                <th>Evidence &amp; Match</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="trackerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 4: RAG DOCUMENT Q&A ═══════════════════════════════════════════ -->
+    <section id="tab-qa" class="tab-panel">
+      <div class="grid-1-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Document Search Scope</h3>
+            <span class="tag">Layer 4 · FAISS RAG</span>
+          </div>
+          <p class="muted-sm">Select which uploaded compliance documents the Service Agent should retrieve from:</p>
+          <div id="qaDocList" class="qa-doc-list"></div>
+
+          <div class="divider"></div>
+          <h4 class="sub-heading">Suggested Compliance Queries</h4>
+          <div class="prompt-chips">
+            <button class="prompt-chip" onclick="askSuggested('What fire safety requirements and NOC validity conditions apply to this project?')">Fire safety requirements &amp; NOC validity</button>
+            <button class="prompt-chip" onclick="askSuggested('When does the Environmental Clearance expire and what are the rainwater harvesting conditions?')">Environmental clearance expiry &amp; RWH</button>
+            <button class="prompt-chip" onclick="askSuggested('What is the approved FAR, ground coverage, and maximum building height?')">Approved FAR &amp; building height</button>
+            <button class="prompt-chip" onclick="askSuggested('Who is responsible for BOCW labour compliance, EPFO, and PPE enforcement?')">BOCW &amp; labour safety responsibilities</button>
+            <button class="prompt-chip" onclick="askSuggested('What are the liquidated damages, defects liability period, and penalty clauses in the contract?')">Contract liquidated damages &amp; penalties</button>
+          </div>
+        </div>
+
+        <div class="card qa-chat-card">
+          <div class="card-head">
+            <h3>AI Compliance Assistant (Grounded Retrieval)</h3>
+            <button class="btn btn-link" onclick="clearChat()">Clear Conversation</button>
+          </div>
+
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-empty">
+              <div class="chat-empty-icon">🏛️</div>
+              <h4>Ask the Puravankara Compliance Agent</h4>
+              <p>Responses are generated strictly from FAISS-retrieved passages with exact document filenames and page citations.</p>
+            </div>
+          </div>
+
+          <form class="chat-input-bar" onsubmit="submitQuestion(event)">
+            <input type="text" id="qaInput" class="input chat-input" placeholder="Ask about deadlines, clauses, responsible parties, missing approvals, or conditions…" />
+            <button type="submit" class="btn btn-gold" id="qaSendBtn">Ask Agent</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ TAB 5: ARCHITECTURE & REPOSITORY ══════════════════════════════════ -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Fig. 1 · Six-Layer Framework Architecture</h3>
+            <span class="tag">IEEE Paper Specification</span>
+          </div>
+          <div class="arch-flow">
+            <div class="arch-node">
+              <span class="arch-badge">Layer 1</span>
+              <div><strong>Document Input</strong><p>PDF compliance documents + metadata (filename, document type, project, upload timestamp)</p></div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 2</span>
+              <div><strong>Document Intelligence</strong><p>PyMuPDF digital text extraction, Tesseract OCR fallback for scanned pages, weighted document classification</p></div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 3</span>
+              <div><strong>Information Extraction</strong><p>Gemini LLM structured JSON extraction of requirements, clauses, dates, parties, conditions &amp; review flags</p></div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 4</span>
+              <div><strong>Knowledge Retrieval</strong><p>Overlapping chunking, Gemini embeddings, FAISS vector search, and citation-grounded RAG Q&amp;A</p></div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 5</span>
+              <div><strong>Agentic Validation</strong><p>Cross-document evidence matching, date &amp; expiry rules engine, and Table I status classification</p></div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 6</span>
+              <div><strong>Presentation &amp; Human Verification</strong><p>Puravankara compliance dashboard, traceable PDF source viewer, review workflow, and audit exports</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Table I &amp; II · Rules &amp; Technology Stack</h3>
+            <span class="tag">System Reference</span>
+          </div>
+          <h4 class="sub-heading">Compliance Status Categories (Table I)</h4>
+          <div class="rules-grid">
+            <div class="rule-item"><span class="status-pill status-Completed">Completed</span> Supporting evidence is available and satisfies verification conditions with valid issue date.</div>
+            <div class="rule-item"><span class="status-pill status-Pending">Pending</span> Requirement identified; awaits supporting evidence, approval, or human verification.</div>
+            <div class="rule-item"><span class="status-pill status-Missing">Missing</span> Required evidence was not found in the uploaded document repository.</div>
+            <div class="rule-item"><span class="status-pill status-Expired">Expired</span> Extracted expiry or due date has passed relative to current evaluation date.</div>
+          </div>
+
+          <div class="divider"></div>
+          <h4 class="sub-heading">Implementation Stack &amp; Evaluation Metrics (Table II &amp; Sec. VII)</h4>
+          <table class="mini-table">
+            <tbody>
+              <tr><td>Backend / Agent</td><td>Python · ServiceAgent Orchestrator · Starlette REST API</td></tr>
+              <tr><td>PDF &amp; OCR</td><td>PyMuPDF (fitz) + Tesseract OCR fallback</td></tr>
+              <tr><td>LLM Extraction</td><td>Gemini 3.5 Flash (Structured Pydantic JSON)</td></tr>
+              <tr><td>Embeddings &amp; Vector DB</td><td>gemini-embedding-001 + FAISS IndexFlatL2</td></tr>
+              <tr><td>Structured Storage</td><td>SQLite (`data/compliance.db`)</td></tr>
+              <tr><td>Evaluation Plan</td><td>Req Extraction P/R/F1 · Date Exact-Match · RAG P@K/R@K/MRR · Time/Doc</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Document Repository Management -->
+      <div class="card" style="margin-top: 1.25rem;">
+        <div class="card-head">
+          <h3>Uploaded Document Repository &amp; Processing Metrics</h3>
+          <button class="btn btn-outline btn-sm" onclick="rematchAllEvidence()">Re-Run Cross-Doc Evidence Matching</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tracker-table">
+            <thead>
+              <tr>
+                <th>Document Filename</th>
+                <th>Detected Category</th>
+                <th>Pages &amp; OCR</th>
+                <th>Processing Time</th>
+                <th>Requirements</th>
+                <th>Compliance</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="repoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Requirement Detail & Human Verification Modal -->
+  <div id="reqModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'reqModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="code-badge" id="modalReqCode">REQ-0001</span>
+          <h3 id="modalReqTitle">Requirement Title</h3>
+        </div>
+        <button class="modal-close" onclick="closeModal('reqModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="modalReqBody"></div>
+    </div>
+  </div>
+
+  <!-- Source PDF Citation Viewer Modal -->
+  <div id="pdfModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'pdfModal')">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="code-badge">SOURCE TRACEABILITY</span>
+          <h3 id="pdfModalTitle">Source Document</h3>
+        </div>
+        <button class="modal-close" onclick="closeModal('pdfModal')">&times;</button>
+      </div>
+      <div class="pdf-viewer-wrap">
+        <iframe id="pdfFrame" src="" title="Compliance Source PDF"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Puravankara Limited · Agentic Document Intelligence Framework for Automated Compliance Tracking</span>
+      <span>Research Implementation by Sai Shiva Anantha · M.Tech AI · Dayananda Sagar University, Bengaluru</span>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

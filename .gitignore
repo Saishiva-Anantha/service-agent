@@ -1,0 +1,22 @@
+# Secrets (never push these)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Runtime data
+data/uploads/
+data/vector_store/
+data/compliance.db
+*.db
+*.sqlite3
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
